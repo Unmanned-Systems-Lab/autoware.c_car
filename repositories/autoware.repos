@@ -1,46 +1,47 @@
+# C-Car field release 2026-11-29. See README_C_CAR.md.
 repositories:
   # core
   core/autoware_msgs:
     type: git
     url: https://github.com/autowarefoundation/autoware_msgs.git
-    version: 1.11.0
+    version: 588f00df3acca009ea709a74acd6538897eef424
   core/autoware_adapi_msgs:
     type: git
     url: https://github.com/autowarefoundation/autoware_adapi_msgs.git
-    version: 1.9.1
+    version: 6c3faf2311db65dbd37a78904c9b96edad4b3bbd
   core/autoware_internal_msgs:
     type: git
     url: https://github.com/autowarefoundation/autoware_internal_msgs.git
-    version: 1.12.1
+    version: 094122d37e56c7bfd8f3385307d345cfdb2123e6
   core/autoware_cmake:
     type: git
     url: https://github.com/autowarefoundation/autoware_cmake.git
-    version: 1.1.0
+    version: 0e0794e034fe1b8fea6e3a0bbcb9d9b8cdba03ad
   core/autoware_utils:
     type: git
     url: https://github.com/autowarefoundation/autoware_utils.git
-    version: 1.5.0
+    version: 8f3fb1c3815bf346510cf58d14a4d76d4cdf4a48
   core/autoware_lanelet2_extension:
     type: git
     url: https://github.com/autowarefoundation/autoware_lanelet2_extension.git
-    version: 0.12.0
+    version: 38b5af5ac8121989e018ef6e48a1d508119e0128
   core/autoware_core:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_core.ez21.git
-    version: ez21
+    version: 9fd240af128cbe5c3c435f473277949d603edd7a
   core/autoware_rviz_plugins:
     type: git
     url: https://github.com/autowarefoundation/autoware_rviz_plugins.git
-    version: 0.4.0
+    version: 5d3d4f0aa296470912ca7ff94f3524d9aed1f8b1
   # universe
   universe/autoware_universe:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_universe.ez21.git
-    version: c_car
+    version: 7c9e0a957f9088f007a79e793362e0a902762ac1
   universe/external/tier4_autoware_msgs:
     type: git
     url: https://github.com/tier4/tier4_autoware_msgs.git
-    version: v0.58.0
+    version: b9c385197baf1a2e77f088bea46e7287cd3ec367
   # Fix the version not to merge https://github.com/MORAI-Autonomous/MORAI-ROS2_morai_msgs/pull/9
   universe/external/morai_msgs:
     type: git
@@ -73,15 +74,15 @@ repositories:
   universe/external/bevdet_vendor: # TODO: wrap the original bevdet-tensorrt-cpp source code as a vendor package and provide it to autoware_tensorrt_bevdet package
     type: git
     url: https://github.com/autowarefoundation/bevdet_vendor.git
-    version: 0.1.0
+    version: 143465b355ef3e885174f6ea0bf4eb273ca6bb83
   universe/external/trt_batched_nms:
     type: git
     url: https://github.com/autowarefoundation/trt_batched_nms.git
-    version: 0.1.0
+    version: 98024a240c6329704ef03fd7ef10011dddb5da67
   universe/external/cuda_blackboard:
     type: git
     url: https://github.com/autowarefoundation/cuda_blackboard.git
-    version: 0.3.0
+    version: e3f13d2ddb0c7e0f6a1fd76227301555e4262a19
   universe/external/negotiated:
     type: git
     url: https://github.com/osrf/negotiated.git
@@ -89,30 +90,30 @@ repositories:
   universe/external/managed_transform_buffer:
     type: git
     url: https://github.com/autowarefoundation/managed_transform_buffer.git
-    version: 0.2.0
+    version: b12c9c11bccdb0ea24ac3665c91f0933ba43752f
   universe/external/acados:
     type: git
     url: https://github.com/acados/acados.git
-    version: v0.5.3
+    version: 7e1d1152c1babd6ea04af1c9d73444fe8381057b
   universe/external/tera_renderer:
     type: git
     url: https://github.com/acados/tera_renderer.git
-    version: v0.2.0
+    version: 5313666635209d868f8d7ece39cad36827c9f479
   # launcher
   launcher/autoware_launch:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car.git
-    version: c_car
+    version: 2187a11bcf7c49d4982ab06247c655d48b1da103
   # c_car vehicle description
   vehicle/c_car_vehicle_description:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/c_car_vehicle_description.git
-    version: main
+    version: d5a528edd3561e8e7a5de62ae047b6084144330a
   # c_car GI5651 INS driver
   sensor_component/ins_driver_c_car:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/ins_driver.c_car.git
-    version: c_car
+    version: 86b97e26e03b9b931f9192e3e73c84b2b8bd3684
   # sensor_component
   sensor_component/external/sensor_component_description:
     type: git
@@ -121,15 +122,15 @@ repositories:
   sensor_component/external/nebula:
     type: git
     url: https://github.com/tier4/nebula.git
-    version: v0.3.2.2
+    version: c3845a943964d19821fe635bd0e365129203e5ff
   sensor_component/external/robosense:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/robosense_driver_ros2.git
-    version: ez21_1
+    version: e6d9ba7ee3e4a13ddccfcc89874f2c964e27dab6
   sensor_component/external/sync_tooling_msgs:
     type: git
     url: https://github.com/tier4/sync_tooling_msgs.git
-    version: 0.2.6
+    version: 0b7c482b044a5f6d8eccf3e8686cc8f7afbc3363
   # Fork of transport_drivers that enables reduction of copy operations
   sensor_component/transport_drivers:
     type: git
@@ -148,4 +149,4 @@ repositories:
   middleware/external/agnocast:
     type: git
     url: https://github.com/tier4/agnocast.git
-    version: backport-jazzy-support-v2.1.2
+    version: e24a2f5de525d127b89daeb4a4213b52cf5527c5
