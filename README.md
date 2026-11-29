@@ -2,16 +2,19 @@
 
 The C-Car stack uses ROS 2 Humble on Ubuntu 22.04. This branch tracks the field vehicle's launch, perception, planning, localization and CAN interface sources through [repositories/autoware.repos](repositories/autoware.repos).
 
-For a fresh workspace with Git access to the organization's private dependencies:
+## C-Car 实车整栈快速启动
+
+在已配置 ROS 2 Humble 和 CUDA/TensorRT 的 Ubuntu 22.04 工作站上，确认 Git 账号可以读取项目的私有仓库，然后执行：
 
 ```bash
-git clone --branch c_car https://github.com/Unmanned-Systems-Lab/autoware.c_car.git
-cd autoware.c_car
-mkdir -p workspace/src
-vcs import --recursive workspace/src < repositories/autoware.repos
+mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/2f5cf415b11b949d9f4deb88fbbe812da332c62f/repositories/autoware.repos -o autoware.repos
+vcs import src < autoware.repos
+bash src/launcher/autoware_launch/build_c_car.sh
+~/start_c_car.sh
 ```
 
-Build from `workspace/`. The top-level `src/` is the historical source snapshot. See the [C-Car guide](README_C_CAR.md) for package checks, sensor assets and site configuration.
+构建脚本会安装 `~/start_c_car.sh`。后续可直接在车辆图形桌面的终端运行它，启动完整 Autoware 栈。首次部署的依赖和传感器配置见 [C-Car 部署说明](README_C_CAR.md)。
 
 ## Historical Scout source snapshot
 
