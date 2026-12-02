@@ -1,6 +1,6 @@
 # C-Car source workspace
 
-## Reproduce the C-Car field stack (2026-11-29)
+## Reproduce the C-Car field stack (2026-12-02)
 
 On an Ubuntu 22.04 ROS Humble / CUDA workstation with Git access to the private C-Car launcher, use the pinned [repositories/autoware.repos](repositories/autoware.repos). The field release is delivered through the imported repositories.
 
@@ -12,7 +12,7 @@ bash src/launcher/autoware_launch/build_c_car.sh
 ~/start_c_car.sh
 ```
 
-System prerequisites, sensor provisioning and field profile notes are in `src/launcher/autoware_launch/FIELD_DEPLOYMENT.md` after import. The field repository contains the map backup, pedal calibration and source data, offline UI map, camera decoder and perception model. The build installs the home entry point. For a launch without the vehicle interface use `~/start_c_car.sh --vehicle-interface off`.
+System prerequisites, sensor provisioning and field profile notes are in `src/launcher/autoware_launch/FIELD_DEPLOYMENT.md` after import. The field repository contains the December 1 vehicle map and occupancy-grid snapshot, dated map backups, pedal calibration and source data, offline UI map, camera decoder and perception model. The build installs the home entry point. For a launch without the vehicle interface use `~/start_c_car.sh --vehicle-interface off`.
 
 Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It follows the C-Car component branches and pins third-party dependency versions for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
