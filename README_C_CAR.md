@@ -1,6 +1,6 @@
 # C-Car source workspace
 
-## Reproduce the C-Car field stack (2026-12-02)
+## Reproduce the C-Car field stack (2026-12-07)
 
 On an Ubuntu 22.04 ROS Humble / CUDA workstation with Git access to the private C-Car launcher, use the pinned [repositories/autoware.repos](repositories/autoware.repos). The field release is delivered through the imported repositories.
 
@@ -12,9 +12,9 @@ bash src/launcher/autoware_launch/build_c_car.sh
 ~/start_c_car.sh
 ```
 
-System prerequisites, sensor provisioning and field profile notes are in `src/launcher/autoware_launch/FIELD_DEPLOYMENT.md` after import. The field repository contains the December 1 vehicle map and occupancy-grid snapshot, dated map backups, pedal calibration and source data, offline UI map, camera decoder and perception model. The build installs the home entry point. For a launch without the vehicle interface use `~/start_c_car.sh --vehicle-interface off`.
+System prerequisites, sensor provisioning and field profile notes are in `src/launcher/autoware_launch/FIELD_DEPLOYMENT.md` after import. The field repository contains the December 7 vehicle Lanelet2, point cloud and global occupancy snapshot (2,007,875 frames, five tiles), dated map backups, pedal calibration and source data, offline UI map, camera decoder and perception model. The build installs the home entry point. For a launch without the vehicle interface use `~/start_c_car.sh --vehicle-interface off`.
 
-Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It follows the C-Car component branches and pins third-party dependency versions for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
+Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It pins all 34 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
 ## Import and check the sources
 
@@ -36,6 +36,7 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 | Source repository | Branch | C-Car components |
 | --- | --- | --- |
 | `Unmanned-Systems-Lab/autoware_launch.c_car` | `c_car` | Sensor kit, ground filtering, perception and fusion launch, UI and map generation, PCFA preview and CAN vehicle interface |
+| `Unmanned-Systems-Lab/autoware_core.ez21` | `c_car` | Field map reload, route handling and velocity limits |
 | `Unmanned-Systems-Lab/autoware_universe.ez21` | `c_car` | Autoware perception changes including YOLOX ROI thresholds and lidar processing |
 | `Unmanned-Systems-Lab/ins_driver.c_car` | `c_car` | GI5651 CAN decoder, navigation quality and localization bridge |
 | `Unmanned-Systems-Lab/c_car_vehicle_description` | `main` | Vehicle model and motion limits |
@@ -43,8 +44,8 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 ### New-machine inputs
 
 * **Perception.** Read the launcher [C-Car guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/README_C_CAR.md) for the sensor topics, calibration override and stationary preview. The private launcher includes the TIMOO ROS 2 driver and its matching SDK source. The live driver requires libpcap and a network interface configured for the lidar. Set the Sony camera stream URL locally. The Autoware setup artifacts supply the YOLOX ONNX model and labels; the guide lists the matching checksums. Check the lidar-to-vehicle mounting pose before relying on measured distances.
-* **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The distributed INS configuration uses an inactive reference origin. Site maps, credentials and live recordings are separate deployment inputs.
-* **CAN vehicle interface.** The formal interface defaults to receive-only. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
+* **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The December 7 snapshot retains the pending bypass trajectory check. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
+* **CAN vehicle interface.** The field launcher selects the production CAN interface by default. Use `--vehicle-interface off` on a workstation without the chassis. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
 * **Navigation preview.** The C-Car avoidance packages are distributed with the private launcher. The field PCFA preview uses a 7 m planning radius; the vehicle motion profile specifies 10 m. The preview setting does not certify a physical minimum turning radius.
 
 ## Existing-base overlay
