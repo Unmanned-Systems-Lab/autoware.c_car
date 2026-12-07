@@ -8,7 +8,7 @@ The C-Car stack uses ROS 2 Humble on Ubuntu 22.04. This branch tracks the field 
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/97975c85c9263c555952016c9b800cbd4158bafb/repositories/autoware.repos -o autoware.repos
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/63ac0145e5f06691817b3c86dc02355f3b1f6287/repositories/autoware.repos -o autoware.repos
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
 ~/start_c_car.sh
