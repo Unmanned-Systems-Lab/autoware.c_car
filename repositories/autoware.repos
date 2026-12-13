@@ -1,4 +1,4 @@
-# C-Car field release 2026-12-07. See README_C_CAR.md.
+# C-Car field release 2026-12-13. See README_C_CAR.md.
 repositories:
   # core
   core/autoware_msgs:
@@ -37,7 +37,7 @@ repositories:
   universe/autoware_universe:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_universe.ez21.git
-    version: b159c848661bd19d5da2957cc29face7469a8b31
+    version: 156ca874211f80d06b3d67677cef163847a68438
   universe/external/tier4_autoware_msgs:
     type: git
     url: https://github.com/tier4/tier4_autoware_msgs.git
@@ -103,7 +103,7 @@ repositories:
   launcher/autoware_launch:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car.git
-    version: e0610135d3989015401532c142d825685f37b4f3
+    version: 52caaf23fd3e548274a3a15f491ec406dbac83db
   # c_car vehicle description
   vehicle/c_car_vehicle_description:
     type: git
@@ -113,7 +113,7 @@ repositories:
   sensor_component/ins_driver_c_car:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/ins_driver.c_car.git
-    version: 797fe8ada0b910225845c4066dfa26b30406f1bc
+    version: ee9cea2a1b5f9db10caf9b5405364a3b289df1fb
   # sensor_component
   sensor_component/external/sensor_component_description:
     type: git
