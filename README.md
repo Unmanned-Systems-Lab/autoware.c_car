@@ -2,19 +2,21 @@
 
 The C-Car stack uses ROS 2 Humble on Ubuntu 22.04. This branch tracks the field vehicle's launch, perception, planning, localization and CAN interface sources through [repositories/autoware.repos](repositories/autoware.repos).
 
-## C-Car 实车整栈快速启动
+## 103 整栈部署 · 2026-12-13
 
-在已配置 ROS 2 Humble 和 CUDA/TensorRT 的 Ubuntu 22.04 工作站上，确认 Git 账号可以读取项目的私有仓库，然后执行：
+使用空工作区。需要 Ubuntu 22.04、ROS 2 Humble、Autoware 系统依赖、CUDA/TensorRT 以及项目私有仓库读取权限。首次安装请按[主机准备与依赖](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/52caaf23fd3e548274a3a15f491ec406dbac83db/FIELD_DEPLOYMENT.md)配置。使用车端图形桌面，启用实车接口前确认车辆已固定并且局域网内只有一台控制主机。
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/63ac0145e5f06691817b3c86dc02355f3b1f6287/repositories/autoware.repos -o autoware.repos
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/257fdcda302e471ea4a2f49ba4c924f31a320af2/repositories/autoware.repos -o autoware.repos
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
 ~/start_c_car.sh
 ```
 
-构建脚本会安装 `~/start_c_car.sh`。后续可直接在车辆图形桌面的终端运行它，启动完整 Autoware 栈。首次部署的依赖和传感器配置见 [C-Car 部署说明](README_C_CAR.md)。
+构建脚本安装 `~/start_c_car.sh`。最后一行默认启用实车 CAN 与 .102 遥控转发。仅检查软件时，最后一行改用 `~/start_c_car.sh --vehicle-interface off`。底盘必须配有物理 can0，车辆主机地址为 192.168.2.103。相机凭据在本机单独配置。
+
+本版包含 103 当前左绕地图、换图前备份、PCD、全局栅格、INS 配置、离线底图、感知模型和新旧踏板表。新工作区从清单中的固定提交构建，不依赖 103 的主目录。默认 MPC，纯跟踪可选 `--purepersuit`。8 米停稳换图程序保留原图版本检查，当前左绕地图上不会重复改图。软件部署不等同于车辆运动验收。详见[部署说明](README_C_CAR.md)。
 
 ## Historical Scout source snapshot
 

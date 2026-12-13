@@ -1,18 +1,20 @@
 # C-Car source workspace
 
-## Reproduce the C-Car field stack (2026-12-07)
+## Reproduce the C-Car field stack (2026-12-13)
 
-On an Ubuntu 22.04 ROS Humble / CUDA workstation with Git access to the private C-Car launcher, use the pinned [repositories/autoware.repos](repositories/autoware.repos). The field release is delivered through the imported repositories.
+Use an empty source directory and Git credentials with access to all project repositories. Follow the [host setup and system dependencies](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/52caaf23fd3e548274a3a15f491ec406dbac83db/FIELD_DEPLOYMENT.md) on Ubuntu 22.04 with ROS 2 Humble and CUDA/TensorRT. The final command enables physical CAN and the handset bridge. Use `~/start_c_car.sh --vehicle-interface off` in its place to check software without chassis access.
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/c_car/repositories/autoware.repos -o autoware.repos
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/257fdcda302e471ea4a2f49ba4c924f31a320af2/repositories/autoware.repos -o autoware.repos
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
 ~/start_c_car.sh
 ```
 
-System prerequisites, sensor provisioning and field profile notes are in `src/launcher/autoware_launch/FIELD_DEPLOYMENT.md` after import. The field repository contains the December 7 vehicle Lanelet2, point cloud and global occupancy snapshot (2,007,875 frames, five tiles), dated map backups, pedal calibration and source data, offline UI map, camera decoder and perception model. The build installs the home entry point. For a launch without the vehicle interface use `~/start_c_car.sh --vehicle-interface off`.
+The launcher builds the two Dubins CDR libraries and installs the home entry point. It packages the latest left bypass Lanelet2, the original road backup, point cloud, projection, INS settings, six global occupancy tiles (3,001,286 accumulated frames), offline map, perception model, UI, original and revised pedal tables. New installations use the 103 speed settings of 5 km/h on straight sections and 2 km/h for turns. Existing user state is preserved. MPC is the default. Both `--purepersuit` and `--purepursuit` select pure pursuit.
+
+The 8 m stopped map handoff is gated to the pre-bypass source map. The active left bypass map will keep the handoff in `HOLD_MAP_CHANGED`. The original backup is in `autoware_launch/field/backups/autoware_init_map_20261212_before_dubins.tar.gz` in the launcher repository. The new throttle table is experimental, the nonzero brake rows have no formal measurement, and reverse operation has not been validated. This release records the 103 configuration, including 10 m lateral boundary tolerance. Software checks do not establish that the vehicle can move safely.
 
 Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It pins all 34 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
@@ -35,20 +37,24 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 
 | Source repository | Branch | C-Car components |
 | --- | --- | --- |
-| `Unmanned-Systems-Lab/autoware_launch.c_car` | `c_car` | Sensor kit, ground filtering, perception and fusion launch, UI and map generation, PCFA preview and CAN vehicle interface |
+| `Unmanned-Systems-Lab/autoware_launch.c_car` | `c_car` | Sensor kit, perception, operator UI, maps, Dubins handoff, goal snapping and CAN interface |
 | `Unmanned-Systems-Lab/autoware_core.ez21` | `c_car` | Field map reload, route handling and velocity limits |
-| `Unmanned-Systems-Lab/autoware_universe.ez21` | `c_car` | Autoware perception changes including YOLOX ROI thresholds and lidar processing |
+| `Unmanned-Systems-Lab/autoware_universe.ez21` | `c_car` | Path optimization, loop seam bounds, MPC, pure pursuit and perception |
 | `Unmanned-Systems-Lab/ins_driver.c_car` | `c_car` | GI5651 CAN decoder, navigation quality and localization bridge |
 | `Unmanned-Systems-Lab/c_car_vehicle_description` | `main` | Vehicle model and motion limits |
 
 ### New-machine inputs
 
 * **Perception.** Read the launcher [C-Car guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/README_C_CAR.md) for the sensor topics, calibration override and stationary preview. The private launcher includes the TIMOO ROS 2 driver and its matching SDK source. The live driver requires libpcap and a network interface configured for the lidar. Set the Sony camera stream URL locally. The Autoware setup artifacts supply the YOLOX ONNX model and labels; the guide lists the matching checksums. Check the lidar-to-vehicle mounting pose before relying on measured distances.
-* **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The December 7 snapshot retains the pending bypass trajectory check. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
+* **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The seed omits stale map transactions from older builds. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
 * **CAN vehicle interface.** The field launcher selects the production CAN interface by default. Use `--vehicle-interface off` on a workstation without the chassis. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
 * **Navigation preview.** The C-Car avoidance packages are distributed with the private launcher. The field PCFA preview uses a 7 m planning radius; the vehicle motion profile specifies 10 m. The preview setting does not certify a physical minimum turning radius.
 
-## Existing-base overlay
+## Historical overlay and simulation notes
+
+The following legacy development layout is separate from the deployment above. A fresh field build does not use these home directories.
+
+### Existing-base overlay
 
 On the development machine, `~/autoware.repos_workspace/install` supplies the previously built Autoware packages. The separate `~/c_car_workspace` supplies the new description, sensor kit, launch packages and visualization bridge. Build that overlay against the existing base, then verify its package resolution:
 
@@ -96,7 +102,7 @@ ros2 launch autoware_launch ins_localization_component.launch.xml \
 
 Both nodes load their sections from that file. Empty optional launch overrides preserve the YAML values, including measured mounting parameters and quality settings. The main `autoware.launch.xml` forwards the same `ins_driver_param_path` and `launch_ins_localization_bridge` arguments. The map UI uses the new `ins_driver_c_car` node and configuration keys; saving a reference origin preserves the other driver settings and does not confirm a navigation Flag, units, or axes.
 
-The driver accepts GI5651 navigation status `0x4B` or `0x5B` for the navigation-quality check. Fresh data, axle and IMU conventions, the INS mounting transform and the map alignment have separate checks. Configure the reference origin for the current site, verify the mounting parameters and use the driver's diagnostics to confirm which outputs are valid.
+The INS driver uses `0x4B` and `0x5B` for nominal navigation, with a time-limited inertial fallback for `0x45` and `0x55` until a fresh valid attitude arrives. Fresh data, axle and IMU conventions, the INS mounting transform and the map alignment have separate checks. Configure the reference origin for the current site, verify the mounting parameters and use the driver's diagnostics to confirm which outputs are valid.
 
 ```bash
 ros2 topic echo /sensing/ins/quality --once
