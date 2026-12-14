@@ -1,20 +1,25 @@
 # C-Car source workspace
 
-## Reproduce the C-Car field stack (2026-12-13)
+## Reproduce the 103 field stack · 2026-12-14
 
-Use an empty source directory and Git credentials with access to all project repositories. Follow the [host setup and system dependencies](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/52caaf23fd3e548274a3a15f491ec406dbac83db/FIELD_DEPLOYMENT.md) on Ubuntu 22.04 with ROS 2 Humble and CUDA/TensorRT. The final command enables physical CAN and the handset bridge. Use `~/start_c_car.sh --vehicle-interface off` in its place to check software without chassis access.
+Start from an empty workspace. Follow the [host prerequisites and system dependencies](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/930067b7cac2f733cc3e096dcdaf292a092de73d/FIELD_DEPLOYMENT.md) for Ubuntu 22.04 with ROS 2 Humble, CUDA/TensorRT and an X11 desktop. Configure Git access to the private repositories first.
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/257fdcda302e471ea4a2f49ba4c924f31a320af2/repositories/autoware.repos -o autoware.repos
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/1ebefdb4521175a61f5c4fede4c3e4da5f0a52c8/repositories/autoware.repos -o autoware.repos
+echo '865265c460092427d93c6e62507c99e44cf6c7f5d8f67f2c67be15377df686e0  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
-~/start_c_car.sh
+~/start_c_car.sh --vehicle-interface off
 ```
 
-The launcher builds the two Dubins CDR libraries and installs the home entry point. It packages the latest left bypass Lanelet2, the original road backup, point cloud, projection, INS settings, six global occupancy tiles (3,001,286 accumulated frames), offline map, perception model, UI, original and revised pedal tables. New installations use the 103 speed settings of 5 km/h on straight sections and 2 km/h for turns. Existing user state is preserved. MPC is the default. Both `--purepersuit` and `--purepursuit` select pure pursuit.
+The last command disables the vehicle interface, handset forwarding and default automatic map writer for software checks. The ordinary `~/start_c_car.sh` enables physical CAN, .102 forwarding and stationary map handoff. Do not connect two control hosts to one vehicle. Review sensor configuration, steering and pedal calibration, CAN wiring, IP addresses and local camera credentials before using physical interfaces.
 
-The 8 m stopped map handoff is gated to the pre-bypass source map. The active left bypass map will keep the handoff in `HOLD_MAP_CHANGED`. The original backup is in `autoware_launch/field/backups/autoware_init_map_20261212_before_dubins.tar.gz` in the launcher repository. The new throttle table is experimental, the nonzero brake rows have no formal measurement, and reverse operation has not been validated. This release records the 103 configuration, including 10 m lateral boundary tolerance. Software checks do not establish that the vehicle can move safely.
+This revision includes the 103 map `b39afbbda68dbd2e` and its matching acceptance receipt, two earlier road backups, PCD, projection, INS origin, six occupancy tiles (3,308,872 frames), offline basemap, perception model, UI and both sets of pedal tables. Existing writable state is preserved. Set independent XDG_STATE_HOME and C_CAR_STATE_DIR values to check a fresh profile on an existing host. No routes, authority grants or unfinished transactions are restored automatically.
+
+The default planner uses forward Hybrid A* after a persistent obstacle wall, then waits for standstill before changing the map. The field stack uses a 5 s trigger and an 8 m obstacle stop setting. The detour reference and turn speed are 2 km/h. The initial straight speed limit is 5 km/h. The production throttle cap is 30%. The 10% forward launch floor is conditional. The PID uses trajectory pitch. The CAN interface pairs positive pedal commands with matching emergency decisions and uses fresh INS samples for standstill checks. MPC is the default. Both `--purepersuit` and `--purepursuit` select pure pursuit.
+
+This is an experimental field configuration with 10 m lateral tolerance. Unconfirmed cells can be present during map changes. Reverse operation and nonzero brake calibration have not been validated. Deployment tests do not demonstrate safe vehicle motion.
 
 Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It pins all 34 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
@@ -37,9 +42,9 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 
 | Source repository | Branch | C-Car components |
 | --- | --- | --- |
-| `Unmanned-Systems-Lab/autoware_launch.c_car` | `c_car` | Sensor kit, perception, operator UI, maps, Dubins handoff, goal snapping and CAN interface |
+| `Unmanned-Systems-Lab/autoware_launch.c_car` | `c_car` | Sensor kit, perception, operator UI, maps, stationary Hybrid A* handoff, goal snapping and CAN interface |
 | `Unmanned-Systems-Lab/autoware_core.ez21` | `c_car` | Field map reload, route handling and velocity limits |
-| `Unmanned-Systems-Lab/autoware_universe.ez21` | `c_car` | Path optimization, loop seam bounds, MPC, pure pursuit and perception |
+| `Unmanned-Systems-Lab/autoware_universe.ez21` | `c_car` | Path optimization, loop seam bounds, MPC, pure pursuit, longitudinal recovery, forward pedal guards and perception |
 | `Unmanned-Systems-Lab/ins_driver.c_car` | `c_car` | GI5651 CAN decoder, navigation quality and localization bridge |
 | `Unmanned-Systems-Lab/c_car_vehicle_description` | `main` | Vehicle model and motion limits |
 
@@ -48,7 +53,7 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 * **Perception.** Read the launcher [C-Car guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/README_C_CAR.md) for the sensor topics, calibration override and stationary preview. The private launcher includes the TIMOO ROS 2 driver and its matching SDK source. The live driver requires libpcap and a network interface configured for the lidar. Set the Sony camera stream URL locally. The Autoware setup artifacts supply the YOLOX ONNX model and labels; the guide lists the matching checksums. Check the lidar-to-vehicle mounting pose before relying on measured distances.
 * **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The seed omits stale map transactions from older builds. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
 * **CAN vehicle interface.** The field launcher selects the production CAN interface by default. Use `--vehicle-interface off` on a workstation without the chassis. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
-* **Navigation preview.** The C-Car avoidance packages are distributed with the private launcher. The field PCFA preview uses a 7 m planning radius; the vehicle motion profile specifies 10 m. The preview setting does not certify a physical minimum turning radius.
+* **Map handoff.** The field node and recorder use the launcher sources in `dubins8/`. See the [runtime notes](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/930067b7cac2f733cc3e096dcdaf292a092de73d/dubins8/README.md).
 
 ## Historical overlay and simulation notes
 

@@ -2,21 +2,22 @@
 
 The C-Car stack uses ROS 2 Humble on Ubuntu 22.04. This branch tracks the field vehicle's launch, perception, planning, localization and CAN interface sources through [repositories/autoware.repos](repositories/autoware.repos).
 
-## 103 整栈部署 · 2026-12-13
+## 103 整栈部署 · 2026-12-14
 
-使用空工作区。需要 Ubuntu 22.04、ROS 2 Humble、Autoware 系统依赖、CUDA/TensorRT 以及项目私有仓库读取权限。首次安装请按[主机准备与依赖](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/52caaf23fd3e548274a3a15f491ec406dbac83db/FIELD_DEPLOYMENT.md)配置。使用车端图形桌面，启用实车接口前确认车辆已固定并且局域网内只有一台控制主机。
+请使用空工作区。新机器需先准备 Ubuntu 22.04、ROS 2 Humble、Autoware 系统依赖、CUDA/TensorRT、图形桌面和私有仓库读取权限。按[主机准备与依赖](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/930067b7cac2f733cc3e096dcdaf292a092de73d/FIELD_DEPLOYMENT.md)安装依赖后执行以下命令。最后一行用于检查软件，车辆接口和遥控转发关闭。
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/257fdcda302e471ea4a2f49ba4c924f31a320af2/repositories/autoware.repos -o autoware.repos
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/1ebefdb4521175a61f5c4fede4c3e4da5f0a52c8/repositories/autoware.repos -o autoware.repos
+echo '865265c460092427d93c6e62507c99e44cf6c7f5d8f67f2c67be15377df686e0  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
-~/start_c_car.sh
+~/start_c_car.sh --vehicle-interface off
 ```
 
-构建脚本安装 `~/start_c_car.sh`。最后一行默认启用实车 CAN 与 .102 遥控转发。仅检查软件时，最后一行改用 `~/start_c_car.sh --vehicle-interface off`。底盘必须配有物理 can0，车辆主机地址为 192.168.2.103。相机凭据在本机单独配置。
+构建安装的普通入口为 `~/start_c_car.sh`。不加参数会开启实车 CAN、.102 遥控转发及混合 A* 停稳换图。现场需先核对硬件、网络、地图和标定，确保只有一台控制主机。相机登录信息留在本机。默认 MPC，可选 `--purepersuit`。
 
-本版包含 103 当前左绕地图、换图前备份、PCD、全局栅格、INS 配置、离线底图、感知模型和新旧踏板表。新工作区从清单中的固定提交构建，不依赖 103 的主目录。默认 MPC，纯跟踪可选 `--purepersuit`。8 米停稳换图程序保留原图版本检查，当前左绕地图上不会重复改图。软件部署不等同于车辆运动验收。详见[部署说明](README_C_CAR.md)。
+本次清单固定 34 个提交。包含 103 当前地图 `b39afbbda68dbd2e` 及对应换图记录、旧图和左绕图备份、点云、全局栅格、INS、离线底图、感知模型、新旧踏板表、纵向 PID 与低速 CAN 修正。新工作区保留已有用户状态。详见[部署及版本说明](README_C_CAR.md)。
 
 ## Historical Scout source snapshot
 
