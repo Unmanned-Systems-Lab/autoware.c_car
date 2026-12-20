@@ -2,22 +2,24 @@
 
 The C-Car stack uses ROS 2 Humble on Ubuntu 22.04. This branch tracks the field vehicle's launch, perception, planning, localization and CAN interface sources through [repositories/autoware.repos](repositories/autoware.repos).
 
-## 103 整栈部署 · 2026-12-14
+## 103 实车软件复现 · R100q · 2026-12-20
 
-请使用空工作区。新机器需先准备 Ubuntu 22.04、ROS 2 Humble、Autoware 系统依赖、CUDA/TensorRT、图形桌面和私有仓库读取权限。按[主机准备与依赖](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/930067b7cac2f733cc3e096dcdaf292a092de73d/FIELD_DEPLOYMENT.md)安装依赖后执行以下命令。最后一行用于检查软件，车辆接口和遥控转发关闭。
+本次[固定清单](https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/f2675a77be8ec295f0741ac3082be4ae2263279c/repositories/autoware.repos)锁定 34 个仓库的提交。新电脑请使用空工作区，按[环境与系统依赖](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/db205a21d3bf4a1ebf6cc92e338027fab1d0bd07/FIELD_DEPLOYMENT.md)准备 Ubuntu 22.04、ROS 2 Humble、CUDA 12.8、TensorRT、图形桌面和私有库读取权限。首次安装请在导入源码后、编译前完成指南中的 rosdep 步骤。
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/1ebefdb4521175a61f5c4fede4c3e4da5f0a52c8/repositories/autoware.repos -o autoware.repos
-echo '865265c460092427d93c6e62507c99e44cf6c7f5d8f67f2c67be15377df686e0  autoware.repos' | sha256sum -c -
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/f2675a77be8ec295f0741ac3082be4ae2263279c/repositories/autoware.repos -o autoware.repos
+echo 'cb47e64a25fbd9c6f37a16c5eb599566fd7e765e5773240be6f60fc9751f4f77  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
 bash src/launcher/autoware_launch/build_c_car.sh
-~/start_c_car.sh --vehicle-interface off
+~/start_c_car.sh --check
 ```
 
-构建安装的普通入口为 `~/start_c_car.sh`。不加参数会开启实车 CAN、.102 遥控转发及混合 A* 停稳换图。现场需先核对硬件、网络、地图和标定，确保只有一台控制主机。相机登录信息留在本机。默认 MPC，可选 `--purepersuit`。
+最后一行仅检查构建和运行配置。需要图形联调时可运行 `~/start_c_car.sh --vehicle-interface off`。普通 `~/start_c_car.sh` 会启动真实 CAN 接口和 .102 转发。仅允许一台主机接车，启用前须核对硬件、地图、定位、限速、标定和独立急停，并清空试验区域。软件检查不能作为实车验收。
 
-本次清单固定 34 个提交。包含 103 当前地图 `b39afbbda68dbd2e` 及对应换图记录、旧图和左绕图备份、点云、全局栅格、INS、离线底图、感知模型、新旧踏板表、纵向 PID 与低速 CAN 修正。新工作区保留已有用户状态。详见[部署及版本说明](README_C_CAR.md)。
+默认使用原生局部绕障、MPC 和 GPU 激光雷达感知，左右各扩 5 米，8 米停障，碰撞余量 20 厘米。含 SE17/NW20 Lanelet2、旧图备份、点云、投影、全局栅格快照、INS 原点、离线底图、模型和踏板表。请先备份本机既有道路和设置。相机凭据和试验录包留在本地。R101 仍在离线评估，未纳入清单。
+
+详见[版本和运行说明](README_C_CAR.md)及[可选录包服务](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/db205a21d3bf4a1ebf6cc92e338027fab1d0bd07/tools/field_recorders/README.md)。
 
 ## Historical Scout source snapshot
 
