@@ -2,9 +2,9 @@
 
 ## C-Car terrain preview on R100q
 
-This development branch adds an opt-in [terrain preview](https://github.com/Unmanned-Systems-Lab/autoware_traversability/tree/2534434bc6177c6d18aaaffd4fbce59246f7faf9) for TIMOO and the INS bridge. The underlying C-Car release is dated 2026-12-20. The field controller variants installed separately on the vehicle are outside the manifest. The terrain nodes only publish maps and diagnostics. The LiDAR extrinsics, motion distortion, INS height convention and model transfer to this vehicle need field validation.
+This development branch adds an opt-in [terrain preview](https://github.com/Unmanned-Systems-Lab/autoware_traversability/tree/1905ec3f2e7cd8714079d322c35b8796ac531cfe) for TIMOO and the INS bridge. The underlying C-Car release is dated 2026-12-20. The field controller variants installed separately on the vehicle are outside the manifest. The terrain nodes only publish maps and diagnostics. The LiDAR extrinsics, motion distortion, INS height convention and model transfer to this vehicle need field validation.
 
-The interactive field UI offers a global elevation layer in the live top view. With terrain mapping active, select **实时视图** and **全局高程图**. The layer starts hidden and fetches only a compressed window around the vehicle every two seconds while visible. The field stack checks the live INS origin against the driver profile and keeps mapping through road edits in the same frame. An origin or profile change requires a restart. The optional AUTO load recorder requires the existing field journal and separate installation.
+The rolling elevation map covers 30 m by 30 m at 4 cm resolution. The separate 5 Hz local view of the global map covers 10 m by 10 m. Only measured cells are shown. The interactive field UI offers a global elevation layer in the live top view. With terrain mapping active, select **实时视图** and **全局高程图**. The layer starts hidden and fetches only a compressed window around the vehicle every two seconds while visible. The field stack checks the live INS origin against the driver profile and keeps mapping through road edits in the same frame. An origin or profile change requires a restart. The optional AUTO load recorder requires the existing field journal and separate installation.
 
 Install python3-venv before building. The build installs CuPy and CUDA PyTorch into an isolated interpreter. To compile without installing GPU wheels, set C_CAR_SETUP_TRAVERSABILITY=0 and run the terrain dependency script before enabling the preview. The commands below keep any existing home launcher unchanged.
 
@@ -13,7 +13,7 @@ Use an empty workspace. Check the [host prerequisites](https://github.com/Unmann
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
 curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/feature/c-car-traversability/repositories/autoware.repos -o autoware.repos
-echo '574ec10d509e8a6f977b729090a43cfc61c3ef99cd70516753f5c4068821f427  autoware.repos' | sha256sum -c -
+echo '91c4f9d6e466bbf961f12ca6a19b1d931fdd24cf1c0363e5b637e71c785369b3  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
 C_CAR_INSTALL_ENTRY=0 bash src/launcher/autoware_launch/build_c_car.sh
 bash src/launcher/autoware_launch/start_c_car.sh --vehicle-interface off --traversability on --check

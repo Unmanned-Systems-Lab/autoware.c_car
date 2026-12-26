@@ -108,7 +108,7 @@ repositories:
   perception/autoware_traversability:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_traversability.git
-    version: 2534434bc6177c6d18aaaffd4fbce59246f7faf9
+    version: 1905ec3f2e7cd8714079d322c35b8796ac531cfe
   # c_car vehicle description
   vehicle/c_car_vehicle_description:
     type: git
