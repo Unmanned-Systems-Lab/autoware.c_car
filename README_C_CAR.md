@@ -1,25 +1,29 @@
 # C-Car source workspace
 
-## Reproduce the 103 field stack · R100q · 2026-12-20
+## C-Car terrain preview on R100q
 
-Use an empty workspace. Check the [host prerequisites](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/db205a21d3bf4a1ebf6cc92e338027fab1d0bd07/FIELD_DEPLOYMENT.md), including access to the private repositories. The reference system uses Ubuntu 22.04, ROS 2 Humble, CUDA 12.8, TensorRT and X11. On a new host install the documented rosdep dependencies after importing the sources and before building.
+This development branch adds an opt-in [terrain preview](https://github.com/Unmanned-Systems-Lab/autoware_traversability/tree/28f68b8716fac1665a9fb266bb2380e79434713f) for TIMOO and the INS bridge. The underlying C-Car release is dated 2026-12-20. The field controller variants installed separately on the vehicle are outside the manifest. The terrain nodes only publish maps and diagnostics. The LiDAR extrinsics, motion distortion, INS height convention and model transfer to this vehicle need field validation.
+
+Install python3-venv before building. The build installs CuPy and CUDA PyTorch into an isolated interpreter. To compile without installing GPU wheels, set C_CAR_SETUP_TRAVERSABILITY=0 and run the terrain dependency script before enabling the preview. The commands below keep any existing home launcher unchanged.
+
+Use an empty workspace. Check the [host prerequisites](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/0cbc1b85a1d783ebef155c63eff589b297c3d405/FIELD_DEPLOYMENT.md), including access to the private repositories. The reference system uses Ubuntu 22.04, ROS 2 Humble, CUDA 12.8, TensorRT and X11. On a new host install the documented rosdep dependencies after importing the sources and before building.
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
-curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/f2675a77be8ec295f0741ac3082be4ae2263279c/repositories/autoware.repos -o autoware.repos
-echo 'cb47e64a25fbd9c6f37a16c5eb599566fd7e765e5773240be6f60fc9751f4f77  autoware.repos' | sha256sum -c -
+curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/feature/c-car-traversability/repositories/autoware.repos -o autoware.repos
+echo 'eb832b3c271c043a4f4e9ca878b73646ce213b43002e7b21d2d9a437af21463e  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
-bash src/launcher/autoware_launch/build_c_car.sh
-~/start_c_car.sh --check
+C_CAR_INSTALL_ENTRY=0 bash src/launcher/autoware_launch/build_c_car.sh
+bash src/launcher/autoware_launch/start_c_car.sh --vehicle-interface off --traversability on --check
 ```
 
-The last step checks the installed software without launching the control stack. For a desktop check use `~/start_c_car.sh --vehicle-interface off`. The normal `~/start_c_car.sh` starts physical CAN and .102 forwarding. Use only one control host. Verify calibration, RTK reference, CAN, the site map, speed limits, independent emergency stop and human takeover before operation. Keep people clear of the test area. Earlier moving-target replay showed clearance below 20 cm. This software has no field acceptance for interaction with pedestrians.
+The last step checks the installed software without launching the control stack. For a desktop preview use `bash src/launcher/autoware_launch/start_c_car.sh --vehicle-interface off --traversability on`. Without arguments the field launcher starts physical CAN and .102 forwarding. Use only one control host. Verify calibration, RTK reference, CAN, the site map, speed limits, independent emergency stop and human takeover before operation. Keep people clear of the test area. Earlier moving-target replay showed clearance below 20 cm. This software has no field acceptance for interaction with pedestrians.
 
 Default operation uses native local avoidance, MPC, GPU LiDAR clusters at 0.25 m with 0.12 m voxels, polygon footprints and velocity output for UNKNOWN objects. Planning widens each side by 5 m, retains the 8 m stop setting and 0.20 m collision margin, and checks 1.5 m trajectory shifts. R101 is an offline experiment. The legacy `--avoidance lanelet` profile has separate map approval requirements.
 
-The default road is the SE17/NW20 loop with SHA256 `46755f1ea25166d23e9239880415b1c39c9de5bdda53f5a2f835938a56cfa72a`. Back up existing state and locally edited roads before first start. The launcher includes the point cloud, projection, INS origin, global grid snapshot, model files, offline basemap and accelerator/brake calibration. Configure camera credentials locally. The [sidecar recorders](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/db205a21d3bf4a1ebf6cc92e338027fab1d0bd07/tools/field_recorders/README.md) require separate opt-in.
+The default road is the SE17/NW20 loop with SHA256 `46755f1ea25166d23e9239880415b1c39c9de5bdda53f5a2f835938a56cfa72a`. Back up existing state and locally edited roads before first start. The launcher includes the point cloud, projection, INS origin, global grid snapshot, model files, offline basemap and accelerator/brake calibration. Configure camera credentials locally. The [sidecar recorders](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/0cbc1b85a1d783ebef155c63eff589b297c3d405/tools/field_recorders/README.md) require separate opt-in.
 
-Use the [C-Car manifest](repositories/autoware.repos) from this repository's `c_car` branch. It pins all 34 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
+Use the [C-Car manifest](repositories/autoware.repos) from this repository's `feature/c-car-traversability` branch. It pins all 35 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
 ## Import and check the sources
 
@@ -51,7 +55,7 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 * **Perception.** Read the launcher [C-Car guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/README_C_CAR.md) for the sensor topics, calibration override and stationary preview. The private launcher includes the TIMOO ROS 2 driver and its matching SDK source. The live driver requires libpcap and a network interface configured for the lidar. Set the Sony camera stream URL locally. The field bundle includes the YOLOX ONNX model, labels and checksums. Check the lidar-to-vehicle mounting pose before relying on measured distances.
 * **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The seed omits stale map transactions from older builds. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
 * **CAN vehicle interface.** The field launcher selects the production CAN interface by default. Use `--vehicle-interface off` on a workstation without the chassis. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
-* **Map handoff.** Only the optional map-changing mode uses the launcher sources in `dubins8/`. See the [runtime notes](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/db205a21d3bf4a1ebf6cc92e338027fab1d0bd07/dubins8/README.md).
+* **Map handoff.** Only the optional map-changing mode uses the launcher sources in `dubins8/`. See the [runtime notes](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/0cbc1b85a1d783ebef155c63eff589b297c3d405/dubins8/README.md).
 
 ## Historical overlay and simulation notes
 

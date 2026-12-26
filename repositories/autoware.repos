@@ -1,4 +1,4 @@
-# C-Car field release 2026-12-20. See README_C_CAR.md.
+# C-Car traversability preview on field release 2026-12-20. See README_C_CAR.md.
 repositories:
   # core
   core/autoware_msgs:
@@ -103,7 +103,12 @@ repositories:
   launcher/autoware_launch:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car.git
-    version: db205a21d3bf4a1ebf6cc92e338027fab1d0bd07
+    version: 0cbc1b85a1d783ebef155c63eff589b297c3d405
+  # Observation only. Requires access to the private terrain repository.
+  perception/autoware_traversability:
+    type: git
+    url: https://github.com/Unmanned-Systems-Lab/autoware_traversability.git
+    version: 28f68b8716fac1665a9fb266bb2380e79434713f
   # c_car vehicle description
   vehicle/c_car_vehicle_description:
     type: git
