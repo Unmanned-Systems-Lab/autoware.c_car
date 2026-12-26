@@ -6,14 +6,16 @@ This development branch adds an opt-in [terrain preview](https://github.com/Unma
 
 The rolling elevation map covers 30 m by 30 m at 4 cm resolution. The separate 5 Hz local view of the global map covers 10 m by 10 m. Only measured cells are shown. The interactive field UI offers a global elevation layer in the live top view. With terrain mapping active, select **实时视图** and **全局高程图**. The layer starts hidden and fetches only a compressed window around the vehicle every two seconds while visible. The field stack checks the live INS origin against the driver profile and keeps mapping through road edits in the same frame. An origin or profile change requires a restart. The optional AUTO load recorder requires the existing field journal and separate installation.
 
+The field live view defaults to **点云**. Choose **540p 推流** to render the selected layers on the vehicle and send H.264 at up to 5 fps. The browser needs MediaSource and H.264 support. The read-only service uses the same allowlist and port for both modes. For bandwidth, estimated display age and per-mode CPU/GPU comparisons see the [AUTO load guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/ddff5af7698f8a5cb5f83ee0390c53efc9e97ba9/tools/auto_load/README.md).
+
 Install python3-venv before building. The build installs CuPy and CUDA PyTorch into an isolated interpreter. To compile without installing GPU wheels, set C_CAR_SETUP_TRAVERSABILITY=0 and run the terrain dependency script before enabling the preview. The commands below keep any existing home launcher unchanged.
 
-Use an empty workspace. Check the [host prerequisites](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/fe23108245cbf2d3c174d66865a18475c8b2ffcb/FIELD_DEPLOYMENT.md), including access to the private repositories. The reference system uses Ubuntu 22.04, ROS 2 Humble, CUDA 12.8, TensorRT and X11. On a new host install the documented rosdep dependencies after importing the sources and before building.
+Use an empty workspace. Check the [host prerequisites](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/ddff5af7698f8a5cb5f83ee0390c53efc9e97ba9/FIELD_DEPLOYMENT.md), including access to the private repositories. The reference system uses Ubuntu 22.04, ROS 2 Humble, CUDA 12.8, TensorRT and X11. On a new host install the documented rosdep dependencies after importing the sources and before building.
 
 ```bash
 mkdir -p ~/c_car_ws/src && cd ~/c_car_ws
 curl -fL https://raw.githubusercontent.com/Unmanned-Systems-Lab/autoware.c_car/feature/c-car-traversability/repositories/autoware.repos -o autoware.repos
-echo '91c4f9d6e466bbf961f12ca6a19b1d931fdd24cf1c0363e5b637e71c785369b3  autoware.repos' | sha256sum -c -
+echo '0051efb003c6496ac06e1daf599fa4400672137df9b4176bb448ffbbe5497eef  autoware.repos' | sha256sum -c -
 vcs import src < autoware.repos
 C_CAR_INSTALL_ENTRY=0 bash src/launcher/autoware_launch/build_c_car.sh
 bash src/launcher/autoware_launch/start_c_car.sh --vehicle-interface off --traversability on --check
@@ -23,7 +25,7 @@ The last step checks the installed software without launching the control stack.
 
 Default operation uses native local avoidance, MPC, GPU LiDAR clusters at 0.25 m with 0.12 m voxels, polygon footprints and velocity output for UNKNOWN objects. Planning widens each side by 5 m, retains the 8 m stop setting and 0.20 m collision margin, and checks 1.5 m trajectory shifts. R101 is an offline experiment. The legacy `--avoidance lanelet` profile has separate map approval requirements.
 
-The default road is the SE17/NW20 loop with SHA256 `46755f1ea25166d23e9239880415b1c39c9de5bdda53f5a2f835938a56cfa72a`. Back up existing state and locally edited roads before first start. The launcher includes the point cloud, projection, INS origin, global grid snapshot, model files, offline basemap and accelerator/brake calibration. Configure camera credentials locally. The [sidecar recorders](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/fe23108245cbf2d3c174d66865a18475c8b2ffcb/tools/field_recorders/README.md) require separate opt-in.
+The default road is the SE17/NW20 loop with SHA256 `46755f1ea25166d23e9239880415b1c39c9de5bdda53f5a2f835938a56cfa72a`. Back up existing state and locally edited roads before first start. The launcher includes the point cloud, projection, INS origin, global grid snapshot, model files, offline basemap and accelerator/brake calibration. Configure camera credentials locally. The [sidecar recorders](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/ddff5af7698f8a5cb5f83ee0390c53efc9e97ba9/tools/field_recorders/README.md) require separate opt-in.
 
 Use the [C-Car manifest](repositories/autoware.repos) from this repository's `feature/c-car-traversability` branch. It pins all 35 source repositories to exact commits for ROS 2 Humble. The source snapshot in the top-level `src/` and `SOURCE_VERSIONS.repos` describe an earlier workspace.
 
@@ -57,7 +59,7 @@ Start with an empty `workspace/src`. Keep build, install and log outputs under `
 * **Perception.** Read the launcher [C-Car guide](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/README_C_CAR.md) for the sensor topics, calibration override and stationary preview. The private launcher includes the TIMOO ROS 2 driver and its matching SDK source. The live driver requires libpcap and a network interface configured for the lidar. Set the Sony camera stream URL locally. The field bundle includes the YOLOX ONNX model, labels and checksums. Check the lidar-to-vehicle mounting pose before relying on measured distances.
 * **Localization and maps.** Set the map origin and verified installations for the target vehicle locally. The launcher seeds the archived site map and INS profile on first start. The seed omits stale map transactions from older builds. A new workstation must use the correct site and vehicle calibration. Camera credentials and live recordings are local inputs.
 * **CAN vehicle interface.** The field launcher selects the production CAN interface by default. Use `--vehicle-interface off` on a workstation without the chassis. See the [vehicle interface bench manual](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/c_car/vehicle/c_car_vehicle_launch/c_car_vehicle_launch/docs/CAN_INTERFACE_BENCH.md) for a manually selected bench session.
-* **Map handoff.** Only the optional map-changing mode uses the launcher sources in `dubins8/`. See the [runtime notes](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/fe23108245cbf2d3c174d66865a18475c8b2ffcb/dubins8/README.md).
+* **Map handoff.** Only the optional map-changing mode uses the launcher sources in `dubins8/`. See the [runtime notes](https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car/blob/ddff5af7698f8a5cb5f83ee0390c53efc9e97ba9/dubins8/README.md).
 
 ## Historical overlay and simulation notes
 

@@ -103,7 +103,7 @@ repositories:
   launcher/autoware_launch:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car.git
-    version: fe23108245cbf2d3c174d66865a18475c8b2ffcb
+    version: ddff5af7698f8a5cb5f83ee0390c53efc9e97ba9
   # Observation only. Requires access to the private terrain repository.
   perception/autoware_traversability:
     type: git
