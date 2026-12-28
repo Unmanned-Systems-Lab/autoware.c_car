@@ -28,7 +28,7 @@ repositories:
   core/autoware_core:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_core.ez21.git
-    version: db2b3e4e6796f5cc59d989efb87716871ede0349
+    version: 2a2383ea8d4fbf3196f6f5bbee238a25f4229f29
   core/autoware_rviz_plugins:
     type: git
     url: https://github.com/autowarefoundation/autoware_rviz_plugins.git
@@ -37,7 +37,7 @@ repositories:
   universe/autoware_universe:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_universe.ez21.git
-    version: 34de9b76f45a9e84fae07d574cc6eb293202d28d
+    version: d48a910d3dcef6cde923ca6d9b86b32a5802a5a3
   universe/external/tier4_autoware_msgs:
     type: git
     url: https://github.com/tier4/tier4_autoware_msgs.git
@@ -103,7 +103,7 @@ repositories:
   launcher/autoware_launch:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_launch.c_car.git
-    version: 61f901317daea42881f3b3f473d05329fd1cdea8
+    version: db5ae6401df16f22f783d00fea111510eda0482a
   # Observation only. Requires access to the private terrain repository.
   perception/autoware_traversability:
     type: git
