@@ -37,7 +37,7 @@ repositories:
   universe/autoware_universe:
     type: git
     url: https://github.com/Unmanned-Systems-Lab/autoware_universe.ez21.git
-    version: d48a910d3dcef6cde923ca6d9b86b32a5802a5a3
+    version: 23fb497a6feedab42443c7d61c80725ce4625cb9
   universe/external/tier4_autoware_msgs:
     type: git
     url: https://github.com/tier4/tier4_autoware_msgs.git
